@@ -1,32 +1,90 @@
-//TIP With Search Everywhere, you can find any action, file, or symbol in your project. Press <shortcut actionId="Shift"/> <shortcut actionId="Shift"/>, type in <b>terminal</b>, and press <shortcut actionId="EditorEnter"/>. Then run <shortcut raw="npm run dev"/> in the terminal and click the link in its output to open the app in the browser.
-export function setupCounter(element) {
-  //TIP Try <shortcut actionId="GotoDeclaration"/> on <shortcut raw="counter"/> to see its usages. You can also use this shortcut to jump to a declaration – try it on <shortcut raw="counter"/> on line 13.
-  let counter = 0;
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-  const adjustCounterValue = value => {
-    if (value >= 100) return value - 100;
-    if (value <= -100) return value + 100;
-    return value;
-  };
+let score = 0;
+let lives = 3;
+let frame = 0;
 
-  const setCounter = value => {
-    counter = adjustCounterValue(value);
-    //TIP WebStorm has lots of inspections to help you catch issues in your project. It also has quick fixes to help you resolve them. Press <shortcut actionId="ShowIntentionActions"/> on <shortcut raw="text"/> and choose <b>Inline variable</b> to clean up the redundant code.
-    const text = `${counter}`;
-    element.innerHTML = text;
-  };
+const cat = { x: 50, y: 400, size: 40, vy: 0, jumping: false };
+const gravity = 0.6;
 
-  document.getElementById('increaseByOne').addEventListener('click', () => setCounter(counter + 1));
-  document.getElementById('decreaseByOne').addEventListener('click', () => setCounter(counter - 1));
-  document.getElementById('increaseByTwo').addEventListener('click', () => setCounter(counter + 2));
-  //TIP In the app running in the browser, you’ll find that clicking <b>-2</b> doesn't work. To fix that, rewrite it using the code from lines 19 - 21 as examples of the logic.
-  document.getElementById('decreaseByTwo')
-
-  //TIP Let’s see how to review and commit your changes. Press <shortcut actionId="GotoAction"/> and look for <b>commit</b>. Try checking the diff for a file – double-click main.js to do that.
-  setCounter(0);
+// Random events
+function randomChance(prob) {
+  return Math.random() < prob;
 }
 
-//TIP To find text strings in your project, you can use the <shortcut actionId="FindInPath"/> shortcut. Press it and type in <b>counter</b> – you’ll get all matches in one place.
-setupCounter(document.getElementById('counter-value'));
+function drawCat() {
+  ctx.fillStyle = "black";
+  ctx.fillRect(cat.x, cat.y, cat.size, cat.size);
+  ctx.fillStyle = "yellow";
+  ctx.fillRect(cat.x + 10, cat.y + 10, 8, 8);
+  ctx.fillRect(cat.x + 22, cat.y + 10, 8, 8);
+}
 
-//TIP There's much more in WebStorm to help you be more productive. Press <shortcut actionId="Shift"/> <shortcut actionId="Shift"/> and search for <b>Learn WebStorm</b> to open our learning hub with more things for you to try.
+function drawWorld() {
+  // Lucky side
+  ctx.fillStyle = "#88d498";
+  ctx.fillRect(0, 0, canvas.width / 2, canvas.height);
+
+  // Unlucky side
+  ctx.fillStyle = "#2e1a47";
+  ctx.fillRect(canvas.width / 2, 0, canvas.width / 2, canvas.height);
+
+  // Divider
+  ctx.strokeStyle = "#fff";
+  ctx.beginPath();
+  ctx.moveTo(canvas.width / 2, 0);
+  ctx.lineTo(canvas.width / 2, canvas.height);
+  ctx.stroke();
+}
+
+function update() {
+  frame++;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawWorld();
+  drawCat();
+
+  // Gravity
+  cat.y += cat.vy;
+  cat.vy += gravity;
+  if (cat.y > 400) {
+    cat.y = 400;
+    cat.jumping = false;
+  }
+
+  // Lucky rewards
+  if (randomChance(0.01)) score += 10;
+
+  // Unlucky traps
+  if (randomChance(0.01)) lives--;
+
+  // UI update
+  document.getElementById("score").innerText = "Score: " + score;
+  document.getElementById("lives").innerText = "Lives: " + lives;
+
+  // Meta glitch (hidden mechanic)
+  if (randomChance(0.001)) {
+    const glitch = document.getElementById("glitch");
+    glitch.classList.add("show");
+    setTimeout(() => glitch.classList.remove("show"), 1500);
+  }
+
+  requestAnimationFrame(update);
+}
+
+// Controls
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !cat.jumping) {
+    // Occasionally lie to player
+    if (randomChance(0.1)) {
+      cat.vy = 10; // makes cat fall
+    } else {
+      cat.vy = -12;
+    }
+    cat.jumping = true;
+  }
+});
+
+// Start game
+update();
