@@ -1,42 +1,55 @@
-body {
-    margin: 0;
-    background: #0e0e0e;
-    font-family: "Press Start 2P", monospace;
-    color: #fff;
-    overflow: hidden;
+:root{
+    --bg:#0c0b10; --ink:#f7f7fa; --accent:#ffd54a; --bad:#ff4a68; --good:#54e0a8; --muted:#9aa1ab;
+    --luckyA:#9be7d5; --luckyB:#1ea07f; --unluckyA:#3a235a; --unluckyB:#1a112e; --divider:#ffffff;
+    --shadow: 0 14px 28px rgba(0,0,0,.25),0 10px 10px rgba(0,0,0,.22);
 }
+*{box-sizing:border-box}
+html,body{height:100%;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;}
 
-#game-container {
-    position: relative;
-    width: 900px;
-    margin: auto;
-    padding-top: 20px;
-}
+.wrap{max-width:1080px;margin:0 auto;padding:16px;}
 
-canvas {
-    display: block;
-    border: 3px solid #fff;
-    background: linear-gradient(to right, #88d498 50%, #2e1a47 50%);
-}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px 0;}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--luckyA),var(--luckyB));position:relative;box-shadow:var(--shadow)}
+.logo:after{content:"";position:absolute;right:-4px;top:-4px;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--unluckyA),var(--unluckyB));border:2px solid #111}
+h1{font-size:20px;letter-spacing:.5px;margin:0}
 
-#ui {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 10px;
-}
+.controls{display:flex;gap:8px;align-items:center}
+.btn{background:#151423;border:1px solid #2a2740;color:var(--ink);padding:8px 12px;border-radius:12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn--accent{background:var(--accent);color:#111;border-color:#ffd54a}
 
-#glitch {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 30px;
-    color: red;
-    text-shadow: 2px 2px 5px black;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-}
+.gameShell{position:relative;border-radius:16px;overflow:hidden;border:2px solid #2a2740;box-shadow:var(--shadow);background:#0f0e18}
+canvas{display:block;width:100%;height:auto;background:linear-gradient(90deg,var(--luckyA),var(--luckyB) 49.8%,var(--divider) 49.8%,var(--divider) 50.2%,var(--unluckyA) 50.2%,var(--unluckyB));image-rendering:pixelated}
 
-#glitch.show {
-    opacity: 1;
+.hud{position:absolute;inset:0;pointer-events:none}
+.hudRow{position:absolute;left:16px;right:16px;top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{pointer-events:auto;background:#151423;border:1px solid #2a2740;padding:8px 10px;border-radius:999px;display:flex;align-items:center;gap:10px;font-weight:800}
+.pill.good{border-color:#206b55;color:var(--good)}
+.pill.bad{border-color:#5e1930;color:var(--bad)}
+
+.toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:#111028;border:1px solid #2a2740;border-radius:12px;padding:10px 14px;font-weight:800;opacity:0;transition:opacity .25s ease,transform .25s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal{position:fixed;inset:0;background:rgba(7,6,14,.65);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.card{background:#0f0f1b;border:1px solid #2a2740;border-radius:16px;max-width:780px;width:100%;box-shadow:var(--shadow)}
+.card header{padding:14px 16px;border-bottom:1px solid #2a2740}
+.card .content{padding:16px;display:grid;gap:12px}
+.row{display:flex;gap:12px;align-items:center}
+label{opacity:.8}
+input[type=range]{width:160px}
+
+/* Glitch overlay */
+.glitch{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .25s ease}
+.glitch.show{opacity:.9}
+
+/* Meta message */
+.meta{position:absolute;right:12px;bottom:12px;opacity:.6;font-size:12px}
+.badge{background:#1a8a66;color:#031a14;border-radius:999px;padding:4px 8px;font-weight:800}
+
+@media (prefers-reduced-motion: reduce){
+    .btn{transition:none}
+    .toast{transition:none}
 }

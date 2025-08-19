@@ -1,24 +1,106 @@
+<!--
+  Schrödinger’s Catwalk – Production Build (Vanilla JS)
+  ----------------------------------------------------
+  This single-file build contains <style> and <script> blocks so it can run as-is.
+  If you prefer a 3-file layout, split into:
+    - index.html (keep only the <body> structure + link tags)
+    - style.css  (move the <style> content)
+    - app.js     (move the <script> content)
+
+  Features
+  - Dual realities (Lucky/Unlucky) rendered side-by-side with synced level layout
+  - Procedural platform/obstacle generation with difficulty ramp & biome themes
+  - Collectibles (fishbones heal/score in Lucky; may deceive or hurt in Unlucky)
+  - Traps & hazards (spikes, crumble, ghost hands) with fairness rules
+  - Human NPCs (pet vs chase) with mirrored behaviors
+  - Tight cat controls (coyote time, jump buffer, variable jump, wall slide)
+  - Object pooling and fixed timestep simulation for consistent physics
+  - Responsive canvas scaler with pixel-perfect UI layer (HUD + toasts)
+  - Meta twists: lying buttons, UI glitches, fake scores, quantum flicker
+  - Accessibility: colorblind-safe palette, motion-reduction setting, remappable keys
+  - Save system: settings + best runs in localStorage
+  - Secret: Konami-like code toggles “Observer Mode” (reveals hidden odds)
+-->
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <title>Schrödinger’s Catwalk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="game-container">
-    <canvas id="gameCanvas" width="900" height="500"></canvas>
+<div class="wrap">
+    <header>
+        <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <h1>Schrödinger’s Catwalk</h1>
+        </div>
+        <div class="controls">
+            <button class="btn btn--accent" id="playBtn" aria-label="Play or Pause">Play</button>
+            <button class="btn" id="photoBtn" aria-label="Photo Mode (toggle UI)">Photo</button>
+            <button class="btn" id="settingsBtn" aria-label="Open Settings">Settings</button>
+        </div>
+    </header>
 
-    <!-- UI Layer -->
-    <div id="ui">
-        <div id="score">Score: 0</div>
-        <div id="lives">Lives: 3</div>
+    <div class="gameShell" role="application" aria-label="Game canvas: two realities side-by-side. Use arrows/WASD to move and Space to jump.">
+        <canvas id="game" width="1200" height="600"></canvas>
+        <div class="hud" id="hud">
+            <div class="hudRow">
+                <div class="pill" id="scorePill">Score <span id="score">0</span></div>
+                <div class="pill good" id="healthPill">Health <span id="health">100</span></div>
+                <div class="pill" id="seedPill">Seed <span id="seedOut">—</span></div>
+            </div>
+            <div class="toast" id="toast">IS THE CAT ALIVE?</div>
+            <canvas class="glitch" id="glitch" width="1200" height="600" aria-hidden="true"></canvas>
+            <div class="meta"><span class="badge" id="modeBadge">NORMAL</span></div>
+        </div>
     </div>
 
-    <!-- Hidden Glitch Warning -->
-    <div id="glitch" class="hidden">IS THE CAT ALIVE?</div>
+    <div class="modal" id="settingsModal" aria-hidden="true" aria-label="Settings">
+        <div class="card">
+            <header><strong>Settings</strong></header>
+            <div class="content">
+                <div class="row">
+                    <label>Difficulty</label>
+                    <select id="diff">
+                        <option value="0">Gentle</option>
+                        <option value="1" selected>Normal</option>
+                        <option value="2">Spicy</option>
+                        <option value="3">Quantum Chaos</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label>Motion</label>
+                    <select id="motion">
+                        <option value="1">Full</option>
+                        <option value="0">Reduce</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label>Key: Jump</label>
+                    <select id="keyJump">
+                        <option>Space</option><option>KeyW</option><option>ArrowUp</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label>Key: Left/Right</label>
+                    <select id="keyLeft"><option>ArrowLeft</option><option>KeyA</option></select>
+                    <select id="keyRight"><option>ArrowRight</option><option>KeyD</option></select>
+                </div>
+                <div class="row">
+                    <button class="btn btn--accent" id="saveSettings">Save</button>
+                    <button class="btn" id="closeSettings">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<script src="./src/main.js"></script>
+<script src="./src/main.js" defer></script>
 </body>
 </html>
